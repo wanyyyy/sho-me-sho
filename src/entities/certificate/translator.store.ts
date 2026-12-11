@@ -15,6 +15,8 @@ export type TranslatorInfo = {
   /** 번역일. 비어 있으면 양식 언어로 오늘 날짜를 찍는다 */
   translatedAt: string;
   name: string;
+  /** 번역자 주소. 서류에는 없는 값이라 직접 적는다 (비우면 인쇄본에 빈칸으로 남는다) */
+  address: string;
   relation: TranslatorRelation;
 };
 
@@ -36,6 +38,7 @@ export function todayText(lang: Lang, date = new Date()): string {
 export const useTranslatorStore = create<TranslatorState>()((set) => ({
   translatedAt: "",
   name: "",
+  address: "",
   relation: "self",
   update: (patch) => set(patch),
 }));
@@ -46,6 +49,7 @@ export const useTranslatorInfo = (): TranslatorInfo =>
     useShallow((s) => ({
       translatedAt: s.translatedAt,
       name: s.name,
+      address: s.address,
       relation: s.relation,
     })),
   );

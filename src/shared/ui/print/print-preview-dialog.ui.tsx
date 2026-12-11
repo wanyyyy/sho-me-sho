@@ -1,6 +1,13 @@
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import {
+  type ReactNode,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "../button.ui";
+import { fitPages } from "./print-fit.lib";
 import { type PrintOrientation, PrintSheet } from "./print-sheet.ui";
 import { printElement } from "./print.lib";
 
@@ -22,7 +29,8 @@ type PrintPreviewDialogProps = {
 
 /**
  * 인쇄 미리보기. 내용을 A4 시트에 담아 보여 주고, 출력은 그 시트만 복제한다.
- * 화면이 용지보다 좁으면 시트를 축소해 전체가 보이게 한다 (인쇄에는 영향 없음)
+ * 화면이 용지보다 좁으면 시트를 축소해 전체가 보이게 한다 (인쇄에는 영향 없음).
+ * 내용이 용지 한 장을 넘으면 그 장의 내용을 줄여 한 장에 맞춘다 (인쇄에도 그대로 적용)
  */
 export function PrintPreviewDialog({
   open,
@@ -35,6 +43,7 @@ export function PrintPreviewDialog({
   const viewportRef = useRef<HTMLDivElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
   const fit = useFitScale(viewportRef, sheetRef, open);
+  useFitPages(sheetRef, orientation, open);
   const [unsupported, setUnsupported] = useState(false);
 
   useEffect(() => {
@@ -112,6 +121,26 @@ export function PrintPreviewDialog({
       </div>
     </dialog>
   );
+}
+
+/** 장마다 내용을 용지 한 장에 맞춘다. 글꼴이 늦게 들어와 높이가 바뀌어도 다시 맞춘다 */
+function useFitPages(
+  sheetRef: React.RefObject<HTMLElement | null>,
+  orientation: PrintOrientation,
+  active: boolean,
+) {
+  useLayoutEffect(() => {
+    const sheet = sheetRef.current;
+    if (!active || !sheet) return;
+    let cancelled = false;
+    fitPages(sheet, orientation);
+    void document.fonts?.ready.then(() => {
+      if (!cancelled) fitPages(sheet, orientation);
+    });
+    return () => {
+      cancelled = true;
+    };
+  });
 }
 
 type Fit = { scale: number; width: number; height: number };

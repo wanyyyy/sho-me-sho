@@ -15,23 +15,29 @@ export const TRANSLATOR_LABELS: Record<
     title: string;
     translatedAt: string;
     name: string;
+    address: string;
     relation: string;
     placeholder: string;
+    addressPlaceholder: string;
   }
 > = {
   ko: {
     title: "【 번역 확인서 (제출용) 】",
     translatedAt: "번역일",
     name: "번역자 성명",
+    address: "번역자 주소",
     relation: "본인과의 관계",
     placeholder: "성명",
+    addressPlaceholder: "주소",
   },
   ja: {
     title: "【 翻訳証明書 (区役所提出用) 】",
     translatedAt: "翻訳年月日",
     name: "翻訳者氏名",
+    address: "翻訳者住所",
     relation: "本人との関係",
     placeholder: "氏名",
+    addressPlaceholder: "住所",
   },
 };
 
@@ -61,7 +67,10 @@ export function TranslatorBlock({
   return (
     <section
       aria-label="번역 확인서"
-      className={cn("flex flex-col gap-1 text-[11px] text-black", className)}
+      className={cn(
+        "flex break-inside-avoid flex-col gap-1 text-[11px] text-black",
+        className,
+      )}
     >
       <p className="font-semibold">{t.title}</p>
       <div className={row}>
@@ -89,6 +98,20 @@ export function TranslatorBlock({
           />
         ) : (
           <span>{info.name || "　　　　"}</span>
+        )}
+      </div>
+      <div className={row}>
+        <span className={label}>{t.address}:</span>
+        {onChange ? (
+          <input
+            aria-label={t.address}
+            value={info.address}
+            placeholder={t.addressPlaceholder}
+            onChange={(e) => onChange({ address: e.target.value })}
+            className={cn(inputClass, "w-auto max-w-[28rem] min-w-0 flex-1")}
+          />
+        ) : (
+          <span className="min-w-0">{info.address || "　　　　"}</span>
         )}
       </div>
       <div className={row}>

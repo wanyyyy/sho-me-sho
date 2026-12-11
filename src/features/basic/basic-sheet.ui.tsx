@@ -47,12 +47,12 @@ export function BasicSheet({
   className,
 }: SheetProps) {
   const cell: Cell = (key) => renderCell(fieldOf(BASIC_TEMPLATE, key));
-  const page = "flex min-h-[273mm] flex-col print:min-h-[265mm]";
+  const page = "flex min-h-[273mm] flex-col print:min-h-[253mm]";
   const detailHead = [L.category, L.detail] as const;
 
   return (
     <div className={cn(sheetFrameClassName, className)}>
-      <section className={cn(page, "print:break-after-page")}>
+      <section data-print-page className={cn(page, "print:break-after-page")}>
         <h1 className="mb-5 text-center text-lg font-semibold tracking-[0.3em]">
           {L.title}
         </h1>
@@ -117,6 +117,7 @@ export function BasicSheet({
       </section>
 
       <section
+        data-print-page
         className={cn(
           page,
           "border-ink-400 mt-8 border-t border-dashed pt-8 print:mt-0 print:border-0 print:pt-[12mm]",

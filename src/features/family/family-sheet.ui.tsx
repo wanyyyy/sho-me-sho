@@ -43,7 +43,10 @@ export function FamilySheet({
 
   return (
     <div className={cn(sheetFrameClassName, className)}>
-      <section className="flex min-h-[273mm] flex-col print:min-h-[265mm]">
+      <section
+        data-print-page
+        className="flex min-h-[273mm] flex-col print:min-h-[253mm]"
+      >
         <h1 className="mb-5 text-center text-lg font-semibold tracking-[0.3em]">
           {L.title}
         </h1>

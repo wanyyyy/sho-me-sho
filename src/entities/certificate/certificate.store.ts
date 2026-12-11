@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { randomId } from "@/shared/lib/crypto";
 import { normalizeExtraction } from "./certificate.lib";
 import {
   CertificateDocument,
@@ -27,7 +28,7 @@ export const useCertificateStore = create<CertificateState>()((set, get) => ({
     const normalized = normalizeExtraction(result, template);
     set({
       document: {
-        id: crypto.randomUUID(),
+        id: randomId(),
         template,
         source,
         extracted: normalized.fields,

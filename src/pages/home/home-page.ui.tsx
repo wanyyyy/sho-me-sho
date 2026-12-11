@@ -1,3 +1,4 @@
+import { UpdateNotice } from "@/shared/ui";
 import { PrivacyNotice } from "@/features/upload";
 import { DocumentMenu } from "@/widgets/documents";
 
@@ -16,6 +17,7 @@ export function HomePage() {
       </header>
       <DocumentMenu />
       <PrivacyNotice />
+      <UpdateNotice />
     </main>
   );
 }
