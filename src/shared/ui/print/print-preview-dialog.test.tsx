@@ -27,6 +27,14 @@ const sheetOf = (heading: string) =>
     .closest("[data-orientation]");
 
 describe("PrintPreviewDialog", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    document
+      // eslint-disable-next-line testing-library/no-node-access
+      .querySelectorAll("iframe[data-print-frame], [data-print-root]")
+      .forEach((el) => el.remove());
+  });
+
   it("내용을 용지 방향이 지정된 시트에 담고, 기본은 세로다", () => {
     const { rerender } = render(
       <PrintPreviewDialog open onClose={() => {}} documentTitle="문서">
@@ -83,6 +91,56 @@ describe("PrintPreviewDialog", () => {
     expect(frame?.contentDocument?.body.textContent).not.toContain(
       "인쇄 · PDF 저장",
     );
+  });
+
+  it("모바일 브라우저에서는 시트 복제본을 현재 문서에 붙여 창을 인쇄한다", async () => {
+    vi.spyOn(navigator, "userAgent", "get").mockReturnValue(
+      "Mozilla/5.0 (Linux; Android 14; SM-S918N) AppleWebKit/537.36 Chrome/131.0.0.0 Mobile Safari/537.36",
+    );
+    const printSpy = vi.fn();
+    vi.stubGlobal("print", printSpy);
+    const user = userEvent.setup();
+    render(
+      <PrintPreviewDialog
+        open
+        onClose={() => {}}
+        documentTitle="수리증명서_0001"
+      >
+        <p>본문</p>
+      </PrintPreviewDialog>,
+    );
+
+    await user.click(screen.getByRole("button", { name: "인쇄 · PDF 저장" }));
+
+    await waitFor(() => expect(printSpy).toHaveBeenCalledTimes(1));
+    // eslint-disable-next-line testing-library/no-node-access
+    const root = document.querySelector("body > [data-print-root]");
+    expect(root?.textContent).toContain("본문");
+    expect(root?.textContent).not.toContain("인쇄 · PDF 저장");
+    expect(document.title).toBe("수리증명서_0001");
+    // eslint-disable-next-line testing-library/no-node-access
+    expect(document.querySelector("iframe[data-print-frame]")).toBeNull();
+  });
+
+  it("앱 내 브라우저에서는 인쇄하지 않고 다른 브라우저로 열라고 안내한다", async () => {
+    vi.spyOn(navigator, "userAgent", "get").mockReturnValue(
+      "Mozilla/5.0 (Linux; Android 14; SM-S918N; wv) AppleWebKit/537.36 Chrome/131.0.0.0 Mobile Safari/537.36 KAKAOTALK 11.2.0",
+    );
+    const printSpy = vi.fn();
+    vi.stubGlobal("print", printSpy);
+    const user = userEvent.setup();
+    render(
+      <PrintPreviewDialog open onClose={() => {}} documentTitle="문서">
+        <p>본문</p>
+      </PrintPreviewDialog>,
+    );
+
+    await user.click(screen.getByRole("button", { name: "인쇄 · PDF 저장" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "다른 브라우저로 열기",
+    );
+    expect(printSpy).not.toHaveBeenCalled();
   });
 
   it("닫기를 누르면 onClose 를 부른다", async () => {

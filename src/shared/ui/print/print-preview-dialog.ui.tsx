@@ -35,6 +35,7 @@ export function PrintPreviewDialog({
   const viewportRef = useRef<HTMLDivElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
   const fit = useFitScale(viewportRef, sheetRef, open);
+  const [unsupported, setUnsupported] = useState(false);
 
   useEffect(() => {
     const el = dialogRef.current;
@@ -86,11 +87,23 @@ export function PrintPreviewDialog({
             </div>
           </div>
         </div>
-        <footer className="border-paper-200 flex justify-end gap-2 border-t px-4 py-3 sm:px-5">
+        <footer className="border-paper-200 flex items-center justify-end gap-3 border-t px-4 py-3 sm:px-5">
+          {unsupported && (
+            <p role="alert" className="text-danger-500 text-sm">
+              이 브라우저(앱 내 브라우저)에서는 PDF 저장이 되지 않습니다. 우측
+              메뉴의 &quot;다른 브라우저로 열기&quot;로 Chrome·Safari 에서 열어
+              주세요.
+            </p>
+          )}
           <Button
-            onClick={() => {
-              if (sheetRef.current)
-                void printElement(sheetRef.current, documentTitle);
+            className="shrink-0"
+            onClick={async () => {
+              if (!sheetRef.current) return;
+              const result = await printElement(
+                sheetRef.current,
+                documentTitle,
+              );
+              setUnsupported(result === "unsupported");
             }}
           >
             인쇄 · PDF 저장

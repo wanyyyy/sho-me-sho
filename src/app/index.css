@@ -41,6 +41,11 @@
   }
 }
 
+/* 모바일 인쇄용 시트 복제본 (print.lib.ts). 화면에서는 숨기고 인쇄 때는 이것만 남긴다 */
+[data-print-root] {
+  display: none;
+}
+
 @media print {
   /* 여백이 있으면 브라우저가 그 자리에 머리글·바닥글(주소·날짜·쪽 번호)을 찍는다.
      0 으로 두고 용지 여백은 PrintSheet 의 안쪽 여백으로 준다 */
@@ -50,5 +55,14 @@
   /* 시트가 용지보다 살짝 짧아서 남는 틈에 앱 배경색이 찍히지 않게 */
   body {
     @apply bg-white;
+  }
+  body:has(> [data-print-root]) {
+    min-height: 0;
+  }
+  body:has(> [data-print-root]) > :not([data-print-root]) {
+    display: none !important;
+  }
+  [data-print-root] {
+    display: block;
   }
 }
